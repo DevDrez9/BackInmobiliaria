@@ -100,7 +100,10 @@ export class PropertiesService {
           bedrooms: dto.bedrooms,
           latitude: dto.latitude,
           longitude: dto.longitude,
-          whatsapp: dto.whatsapp?.trim() || user.phone,
+          whatsapp:
+            user.role === 'ADMIN'
+              ? dto.whatsapp?.trim() || user.phone
+              : user.phone,
           images: dto.images,
           facebookUrl: dto.facebookUrl,
           userId: user.id,
@@ -459,7 +462,12 @@ export class PropertiesService {
           bedrooms: dto.bedrooms,
           latitude: dto.latitude,
           longitude: dto.longitude,
-          whatsapp: dto.whatsapp,
+          whatsapp:
+            user.role === 'ADMIN'
+              ? dto.whatsapp !== undefined
+                ? dto.whatsapp.trim() || user.phone
+                : undefined
+              : undefined,
           images: dto.images,
           facebookUrl: dto.facebookUrl,
           ...(suspendVerification ? { isVerified: false } : {}),
