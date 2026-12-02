@@ -270,10 +270,12 @@ export class DiffusionsService {
     const now = new Date();
 
     const created = await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: userId },
-        data: { lastFreeDiffusionAt: now },
-      });
+      if (user?.role !== 'ADMIN') {
+        await tx.user.update({
+          where: { id: userId },
+          data: { lastFreeDiffusionAt: now },
+        });
+      }
 
       const diffusion = await tx.socialDiffusion.create({
         data: {

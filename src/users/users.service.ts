@@ -66,6 +66,20 @@ export class UsersService {
       }),
     ]);
 
+    if (user.role === 'ADMIN') {
+      return {
+        weekStart,
+        weekEnd,
+        freeWeeklyLimit: 999999,
+        freeUsedThisWeek: dbFreeCount,
+        freeRemainingThisWeek: 999999,
+        canPublishFree: true,
+        isUnlimited: true,
+        extraDiffusionPriceBs: 0,
+        diffusionProductId: diffusionProduct?.id ?? null,
+      };
+    }
+
     const usedLastTimestampInThisWeek = Boolean(
       user.lastFreeDiffusionAt &&
         user.lastFreeDiffusionAt >= weekStart &&

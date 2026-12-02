@@ -32,4 +32,41 @@ describe('UsersService', () => {
     // Domingo 1 Nov 2026 23:59:59.999 -04:00 = Lunes 2 Nov 03:59:59.999Z
     expect(weekEnd.toISOString()).toBe('2026-11-02T03:59:59.999Z');
   });
+
+  it('grants unlimited weekly social diffusions to ADMIN users', async () => {
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'admin-1',
+          role: 'ADMIN',
+          accountType: 'PERSONA',
+          lastFreeDiffusionAt: new Date(),
+          currentPlan: {
+            id: 'plan-free',
+            code: 'GRATIS',
+            name: 'Plan Gratis',
+            maxActiveProperties: 1,
+            maxImagesPerProperty: 3,
+            freeWeeklyDiffusions: 1,
+            extraDiffusionPriceBs: 10,
+            includesStats: false,
+            includesLogo: false,
+          },
+        }),
+      },
+      socialDiffusion: {
+        count: jest.fn().mockResolvedValue(25),
+      },
+      product: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'prd-difusion', code: 'DIFUSION_REDES' }),
+      },
+    };
+
+    const adminService = new UsersService(mockPrisma as any, {} as any);
+    const quota = await adminService.getDiffusionQuotaForUser('admin-1');
+
+    expect(quota.canPublishFree).toBe(true);
+    expect(quota.freeRemainingThisWeek).toBeGreaterThan(1000);
+    expect(quota.extraDiffusionPriceBs).toBe(0);
+  });
 });

@@ -100,7 +100,7 @@ export class PropertiesService {
           bedrooms: dto.bedrooms,
           latitude: dto.latitude,
           longitude: dto.longitude,
-          whatsapp: dto.whatsapp || user.phone,
+          whatsapp: dto.whatsapp?.trim() || user.phone,
           images: dto.images,
           facebookUrl: dto.facebookUrl,
           userId: user.id,
@@ -144,10 +144,12 @@ export class PropertiesService {
           `✨ Más información en la app AlquilaBo\n` +
           `🔗 ${appUrl}`;
 
-        await tx.user.update({
-          where: { id: user.id },
-          data: { lastFreeDiffusionAt: new Date() },
-        });
+        if (user.role !== 'ADMIN') {
+          await tx.user.update({
+            where: { id: user.id },
+            data: { lastFreeDiffusionAt: new Date() },
+          });
+        }
 
         const diffusion = await tx.socialDiffusion.create({
           data: {
